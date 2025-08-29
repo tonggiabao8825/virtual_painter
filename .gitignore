@@ -1,0 +1,21 @@
+# Bỏ qua thư mục ảo (virtual environment)
+venv/
+env/
+.venv/
+
+# Bỏ qua file Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Bỏ qua file log
+*.log
+
+# Bỏ qua file config IDE
+.vscode/
+.idea/
+
+# Bỏ qua file hệ thống
+.DS_Store
+Thumbs.db
