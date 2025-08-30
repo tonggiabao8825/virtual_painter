@@ -151,32 +151,32 @@ class HeartEffect:
         # Resize heart image
         heart_resized = cv2.resize(self.heart_img, self.heart_size)
         
-        # Get alpha channel (transparency)
+        # Chuyen doi transparent 
         if heart_resized.shape[2] == 4:  # RGBA image
             alpha_channel = heart_resized[:, :, 3] / 255.0 * self.heart_alpha
             alpha_inv = 1.0 - alpha_channel
             
-            # Position to display heart (center of screen)
+            # Find the pos to display 
             y1, y2 = h//2 - self.heart_size[1]//2, h//2 + self.heart_size[1]//2
             x1, x2 = w//2 - self.heart_size[0]//2, w//2 + self.heart_size[0]//2
             
-            # Ensure coordinates are within frame bounds
+            # tuong tu 
             y1, y2 = max(0, y1), min(h, y2)
             x1, x2 = max(0, x1), min(w, x2)
             
-            # Adjust heart_resized size if needed
+            
             heart_h, heart_w = y2 - y1, x2 - x1
             if heart_h > 0 and heart_w > 0:
                 heart_resized = cv2.resize(heart_resized, (heart_w, heart_h))
                 alpha_channel = heart_resized[:, :, 3] / 255.0 * self.heart_alpha
                 alpha_inv = 1.0 - alpha_channel
                 
-                # Blend heart image into frame
+                # Neu shape dectected la trai tim, thi blend image heart
                 for c in range(0, 3):
                     frame[y1:y2, x1:x2, c] = (alpha_channel * heart_resized[:, :, c] +
                                              alpha_inv * frame[y1:y2, x1:x2, c])
         
-        # Timer to keep heart displayed and then clear
+        # Setting time hien thi heart
         if self.heart_alpha >= 1.0:
             self.heart_timer += 1
             if self.heart_timer > self.display_duration:

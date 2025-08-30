@@ -19,7 +19,7 @@ fi
 echo "4. Setup hoàn tất!"
 echo ""
 echo "=== CHẠY ỨNG DỤNG ==="
-echo "Sử dụng lệnh: python virtual_painter_clean.py"
+echo "Sử dụng lệnh: python virtual_painter.py"
 echo ""
 echo "Điều khiển:"
 echo "- Duỗi thẳng ngón trỏ để vẽ"

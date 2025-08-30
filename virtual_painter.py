@@ -50,64 +50,34 @@ while cap.isOpened():
     frame_with_drawing = cv2.add(frame, drawing_canvas)
 
     if result.multi_hand_landmarks:
-        # Xử lý tất cả các bàn tay được phát hiện
-        for hand_landmarks in result.multi_hand_landmarks:
-            landmarks = hand_landmarks.landmark
+        landmarks = result.multi_hand_landmarks[0].landmark
 
-            index_finger_tip = (int(landmarks[mp_hands.HandLandmark.INDEX_FINGER_TIP].x * w),
-                                int(landmarks[mp_hands.HandLandmark.INDEX_FINGER_TIP].y * h))
-            index_finger_pip = (int(landmarks[mp_hands.HandLandmark.INDEX_FINGER_PIP].x * w),
-                                int(landmarks[mp_hands.HandLandmark.INDEX_FINGER_PIP].y * h))
-            middle_finger_tip = (int(landmarks[mp_hands.HandLandmark.MIDDLE_FINGER_TIP].x * w),
-                                 int(landmarks[mp_hands.HandLandmark.MIDDLE_FINGER_TIP].y * h))
-            middle_finger_pip = (int(landmarks[mp_hands.HandLandmark.MIDDLE_FINGER_PIP].x * w),
-                                 int(landmarks[mp_hands.HandLandmark.MIDDLE_FINGER_PIP].y * h))
+        index_finger_tip = (int(landmarks[mp_hands.HandLandmark.INDEX_FINGER_TIP].x * w),
+                            int(landmarks[mp_hands.HandLandmark.INDEX_FINGER_TIP].y * h))
+        index_finger_pip = (int(landmarks[mp_hands.HandLandmark.INDEX_FINGER_PIP].x * w),
+                            int(landmarks[mp_hands.HandLandmark.INDEX_FINGER_PIP].y * h))
+        middle_finger_tip = (int(landmarks[mp_hands.HandLandmark.MIDDLE_FINGER_TIP].x * w),
+                             int(landmarks[mp_hands.HandLandmark.MIDDLE_FINGER_TIP].y * h))
+        middle_finger_pip = (int(landmarks[mp_hands.HandLandmark.MIDDLE_FINGER_PIP].x * w),
+                             int(landmarks[mp_hands.HandLandmark.MIDDLE_FINGER_PIP].y * h))
 
-            # Vẽ vòng tròn tại đầu ngón trỏ
-            cv2.circle(frame_with_drawing, index_finger_tip, 10, (255, 0, 0), -1)
+        cv2.circle(frame_with_drawing, index_finger_tip, 10, (255, 0, 0), -1)
 
-            # Kiểm tra ngón trỏ có duỗi thẳng không
-            index_extended = index_finger_tip[1] < index_finger_pip[1]
-            middle_folded = middle_finger_tip[1] > middle_finger_pip[1]
+        index_extended = index_finger_tip[1] < index_finger_pip[1]
+        middle_folded = middle_finger_tip[1] > middle_finger_pip[1]
 
-            # Chế độ vẽ: ngón trỏ duỗi và ngón giữa cong
-            if index_extended and middle_folded:
-                # Thêm điểm vẽ
-                if len(draw_points) == 0 or draw_points[-1] is None:
-                    draw_points.append(index_finger_tip)
-                
+        if index_extended and middle_folded:
+            if len(draw_points) == 0 or draw_points[-1] is None:
                 draw_points.append(index_finger_tip)
-                
-                # Vẽ đường nối
-                if len(draw_points) > 1 and draw_points[-2] is not None:
-                    cv2.line(drawing_canvas, draw_points[-2], draw_points[-1], (0, 0, 255), 5)
-                
-                # Vẽ vòng tròn màu xanh lá để báo hiệu đang vẽ
-                cv2.circle(frame_with_drawing, index_finger_tip, 15, (0, 255, 0), 3)
+            
+            draw_points.append(index_finger_tip)
+            
+            if len(draw_points) > 1 and draw_points[-2] is not None:
+                cv2.line(drawing_canvas, draw_points[-2], draw_points[-1], (0, 0, 255), 5)
+            
+            cv2.circle(frame_with_drawing, index_finger_tip, 15, (0, 255, 0), 3)
 
-        # Kiểm tra kết thúc nét vẽ khi không có bàn tay nào ở chế độ vẽ
-        any_hand_drawing = False
-        if result.multi_hand_landmarks:
-            for hand_landmarks in result.multi_hand_landmarks:
-                landmarks = hand_landmarks.landmark
-                index_finger_tip = (int(landmarks[mp_hands.HandLandmark.INDEX_FINGER_TIP].x * w),
-                                    int(landmarks[mp_hands.HandLandmark.INDEX_FINGER_TIP].y * h))
-                index_finger_pip = (int(landmarks[mp_hands.HandLandmark.INDEX_FINGER_PIP].x * w),
-                                    int(landmarks[mp_hands.HandLandmark.INDEX_FINGER_PIP].y * h))
-                middle_finger_tip = (int(landmarks[mp_hands.HandLandmark.MIDDLE_FINGER_TIP].x * w),
-                                     int(landmarks[mp_hands.HandLandmark.MIDDLE_FINGER_TIP].y * h))
-                middle_finger_pip = (int(landmarks[mp_hands.HandLandmark.MIDDLE_FINGER_PIP].x * w),
-                                     int(landmarks[mp_hands.HandLandmark.MIDDLE_FINGER_PIP].y * h))
-                
-                index_extended = index_finger_tip[1] < index_finger_pip[1]
-                middle_folded = middle_finger_tip[1] > middle_finger_pip[1]
-                
-                if index_extended and middle_folded:
-                    any_hand_drawing = True
-                    break
-        
-        # Kết thúc nét vẽ nếu không có tay nào đang vẽ
-        if not any_hand_drawing:
+        else:
             if len(draw_points) > 0:
                 if is_heart_shape(draw_points, w, h):
                     show_heart = True

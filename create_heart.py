@@ -1,3 +1,7 @@
+
+"""Phan nay su dung AI de tao, nen co the chua duoc toi uu. 
+Ban co the dung PIL de hien thi truc tiep mot anh PNG da duoc giam chieu len frame
+"""
 from PIL import Image, ImageDraw
 import math
 
